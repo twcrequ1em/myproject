@@ -7,7 +7,7 @@
     <select id="selectAll" resultType="com.example.entity.Notice">
         select * from  notice
         <where>
-            <if test="title!=null and title !='' ">title like concat('%', #{noticename}, '%')</if>
+            <if test="title!=null and title !='' ">title like concat('%', #{title}, '%')</if>
         </where>
         order by id desc
     </select>

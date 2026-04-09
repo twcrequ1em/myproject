@@ -2,6 +2,7 @@ package com.example.service;
 
 
 
+import cn.hutool.core.date.DateUtil;
 import com.example.entity.Notice;
 import com.example.exception.CustomerException;
 import com.example.mapper.NoticeMapper;
@@ -9,6 +10,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.List;
 
@@ -19,7 +21,8 @@ public class NoticeService {
 
 
     public void add(Notice notice){
-      noticeMapper.insert(notice);
+        notice.setTime(DateUtil.now());
+        noticeMapper.insert(notice);
     }
 
     public void update(Notice notice) {
