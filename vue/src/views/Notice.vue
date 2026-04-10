@@ -7,7 +7,8 @@
       <el-button type="primary" @click="load">查 询</el-button>
       <el-button type="warning" @click="reset">重 置</el-button>
     </div>
-    <div class="card" style="margin-bottom: 5px">
+
+    <div class="card" style="margin-bottom: 5px" v-if="data.user.role==='ADMIN' ">
       <el-button type="primary" @click="handleAdd">新 增</el-button>
     </div>
 
@@ -18,7 +19,7 @@
         <el-table-column prop="title" label="标题"/>
         <el-table-column prop="content" label="公告内容"/>
         <el-table-column prop="time" label="发布时间"/>
-        <el-table-column label="操作" width="100">
+        <el-table-column label="操作" width="100" v-if="data.user.role==='ADMIN' ">
           <template #default="scope">
             <el-button type="primary" icon="Edit" circle @click="handleEdit(scope.row)"></el-button>
             <el-button type="danger" icon="Delete" circle @click="del(scope.row.id)"></el-button>
@@ -26,6 +27,18 @@
 
         </el-table-column>
       </el-table>
+    </div>
+    <div class="card" style="margin-bottom: 5px">
+      <el-pagination
+        v-model:current-page="data.pageNum"
+        v-model:page-size="data.pageSize"
+        :page-size="data.pageSize"
+        layout="total,sizes, prev, pager, next,jumper"
+        :page-sizes="[10, 20, 30, 40]"
+        :total="data.total"
+        @current-change="load"
+        @size-change="load"
+      />
     </div>
     <el-dialog title="公告信息" v-model="data.formVisible" width="30%" destroy-on-close>
       <el-form ref="formRef" :model="data.form" :rules="data.rules" label-width="80px"
@@ -43,6 +56,8 @@
           <el-button @click="data.formVisible = false">取 消</el-button>
           <el-button type="primary" @click="save">确 认</el-button>
         </div>
+
+
       </template>
     </el-dialog>
   </div>
@@ -143,5 +158,6 @@ const del = (id) => {
 
 const reset = () => {
   data.title=null;
+  load()
 }
 </script>

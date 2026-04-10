@@ -3,9 +3,11 @@ package com.example.service;
 
 
 import cn.hutool.core.date.DateUtil;
+import com.example.entity.Account;
 import com.example.entity.Notice;
 import com.example.exception.CustomerException;
 import com.example.mapper.NoticeMapper;
+import com.example.utils.TokenUtils;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
@@ -21,6 +23,10 @@ public class NoticeService {
 
 
     public void add(Notice notice){
+        Account currentUser = TokenUtils.getCurrentUser();
+        if("USER".equals(currentUser.getName())){
+            throw new CustomerException("500","需权限");
+        }
         notice.setTime(DateUtil.now());
         noticeMapper.insert(notice);
     }
