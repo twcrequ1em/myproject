@@ -9,6 +9,25 @@ public class Introduction {
     private String title;
     private String content;
     private String time;
+    private Integer categoryId;
+    private String categoryTitle;
+
+    public String getCategoryTitle() {
+        return categoryTitle;
+    }
+
+    public void setCategoryTitle(String categoryTitle) {
+        this.categoryTitle = categoryTitle;
+    }
+
+    public Integer getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Integer categoryId) {
+        this.categoryId = categoryId;
+    }
+
     public String getImg() {
         return img;
     }

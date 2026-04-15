@@ -13,12 +13,12 @@
     </select>
 
     <insert id="insert">
-        insert into introduction (title,img,content,time)
-        values(#{title},#{img},#{content},#{time});
+        insert into introduction (title,img,content,time,category_id)
+        values(#{title},#{img},#{content},#{time},#{category_id});
     </insert>
 
     <update id="updateById">
-        update introduction set title = #{title},img=#{img},content=#{content},time = #{time}
+        update introduction set title = #{title},img=#{img},content=#{content},time = #{time},category_id=#{category_id}
         where id = #{id}
     </update>
 </mapper>

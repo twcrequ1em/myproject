@@ -10,7 +10,7 @@
       <el-button type="primary" @click="handleAdd">新 增</el-button>
     </div>
 
-    <el-dialog title="评论" v-model="data.formVisible" width="30%" destroy-on-close>
+    <el-dialog title="评论" v-model="data.formVisible" width="60%" destroy-on-close>
       <el-form ref="formRef" :model="data.form" :rules="data.rules" label-width="80px"
                style="padding:20px 30px 20px 0">
         <el-form-item prop="img" label="附图">
@@ -26,9 +26,31 @@
         <el-form-item prop="title" label="标题">
           <el-input v-model="data.form.title" autocomplete="off" placeholder="请输入标题"/>
         </el-form-item>
+        <el-form-item prop="categoryId" label="分类">
+          <el-select v-model="data.form.category_id" placeholder="选择分类" style="width: 240px">
+            <el-option
+              v-for="item in data.categoryData"
+              :key="item.id"
+              :label="item.title"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item prop="content" label="评论内容">
-          <el-input type="textarea" :rows="3" v-model="data.form.content" autocomplete="off"
-                    placeholder="请输入内容"/>
+          <div style="border: 1px solid #ccc;width: 100%">
+            <Toolbar
+              style="border-bottom: 1px solid #ccc"
+              :editor="editorRef"
+              :mode="mode"
+            />
+            <Editor
+              style="height: 450px;;overflow: hidden;"
+              v-model="data.form.content"
+              :mode="mode"
+              :defaultConfig="editorConfig"
+              @onCreated="handleCreated"
+            />
+          </div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -38,7 +60,9 @@
         </div>
       </template>
     </el-dialog>
-
+    <el-dialog title="评论" v-model="data.viewVisible" width="60%" destroy-on-close>
+      <div v-html="data.content"></div>
+    </el-dialog>
     <div class="card" style="margin-bottom: 5px">
       <el-table :data="data.tableData" style="width: 100%"
                 :header-cell-style="{fontWeight: 'bold',color:'black'}">
@@ -49,7 +73,12 @@
           </template>
         </el-table-column>
         <el-table-column prop="title" label="标题"/>
-        <el-table-column prop="content" label="评论内容"/>
+        <el-table-column prop="categoryTitle" label="分类"/>
+        <el-table-column prop="content" label="评论内容">
+          <template v-slot="scope">
+            <el-button type="primary" @click="viewContent(scope.row.content)">点击查看</el-button>
+          </template>
+        </el-table-column>
         <el-table-column prop="time" label="发布时间"/>
         <el-table-column label="操作" width="100">
           <template #default="scope">
@@ -79,9 +108,11 @@
 <script setup>
 
 import {Search} from "@element-plus/icons-vue";
-import {reactive, ref,} from "vue";
+import {onBeforeUnmount,reactive, ref,shallowRef} from "vue";
 import request from "@/utils/request.js";
 import {ElMessage, ElMessageBox} from "element-plus";
+import '@wangeditor/editor/dist/css/style.css';
+import {Editor,Toolbar} from "@wangeditor/editor-for-vue";
 const formRef = ref();
 const data = reactive({
   user: JSON.parse(localStorage.getItem('code_user') || "{}"),
@@ -92,6 +123,9 @@ const data = reactive({
   tableData: [],
   form: {},
   formVisible: false,
+  content:null,
+  viewVisible: false,
+  categoryData:[],
   rules: {
     title: [{required: true, message: '请输入标题', trigger: "blur"}],
     content: [{required: true, message: '请输入内容', trigger: "blur"}],
@@ -99,6 +133,35 @@ const data = reactive({
   }
 })
 
+const editorRef = shallowRef()
+const mode = 'default'
+const editorConfig = { MENU_CONF:{} }
+
+editorConfig.MENU_CONF['uploadImage'] = {
+  headers: {
+    token: data.user.token,
+  },
+  server:'http://localhost:9999/files/wang/upload',
+  fieldName:'file'
+}
+onBeforeUnmount(() => {
+  const editor = editorRef.value;
+  if (editor==null) return
+  editor.destroy()
+})
+const handleCreated = (editor) => {
+  editorRef.value = editor;
+}
+const loadCategory = () =>{
+  request.get('/category/selectAll' ).then(res => {
+    if (res.code === '200') {
+      data.categoryData = res.data
+    }else{
+      ElMessage.error(res.msg)
+    }
+  })
+}
+loadCategory()
 const load = () => {
   request.get('/introduction/selectPage', {
     params: {
@@ -127,6 +190,10 @@ const add = () => {
     }
   })
 }
+
+
+
+
 const handleEdit = (row) => {
   data.form = JSON.parse(JSON.stringify(row));
   data.formVisible = true
@@ -158,12 +225,16 @@ const update = () => {
 }
 
 const save = () => {
-  data.form.id ? update() : add()
-  // formRef.value.validate(valid => {
-  //   if (valid) {
-  //
-  //   }
-  // })
+  formRef.value.validate(valid => {
+    if (valid) {
+      data.form.id ? update() : add()
+    }
+  })
+}
+
+const viewContent = (content) => {
+  data.content = content;
+  data.viewVisible = true
 }
 
 const reset = () => {
